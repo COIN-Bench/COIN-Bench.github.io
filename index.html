@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>COIN — Toward complete code-reasoning evaluation</title>
+    <meta
+      name="description"
+      content="COIN (COde → INput) measures the code-reasoning capability of LLM agents through semantic-space → input-space mapping: given a target line, produce an input that drives execution there — verified by execution on real OSS-Fuzz projects."
+    />
+    <meta property="og:title" content="COIN — Toward complete code-reasoning evaluation" />
+    <meta property="og:description" content="COIN measures whether an LLM agent can map a program's semantic space to its input space: produce an input that drives execution to a target line. Every answer is settled by execution — no judge, no answer key." />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d121b'/><path d='M16 4 L28 16 L16 28 L4 16 Z' fill='none' stroke='%2334d399' stroke-width='2.6'/><path d='M16 10 L22 16 L16 22 L10 16 Z' fill='%2334d399'/></svg>"
+    />
+  </head>
+  <body>
+    <!-- ============================ NAV ============================ -->
+    <header class="nav" id="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#top"><span class="brand-mark">◈</span> COIN</a>
+        <nav class="nav-links">
+          <a href="#leaderboard">Leaderboard</a>
+          <a href="#task">Task</a>
+          <a href="#build">Construction</a>
+          <a href="#matrix">Results</a>
+          <a href="#run">Run it</a>
+        </nav>
+        <div class="nav-cta">
+          <a class="btn btn-primary" data-link="code" href="#" aria-label="GitHub repository"><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.95 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.88.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.62-2.81 5.64-5.49 5.94.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.56 22.29 24 17.79 24 12.5 24 5.87 18.63.5 12 .5z"/></svg>GitHub</a>
+          <a class="btn btn-ghost" data-link="data" href="#" aria-label="Hugging Face dataset"><span class="btn-ic-emoji" aria-hidden="true">🤗</span>Hugging&nbsp;Face</a>
+        </div>
+        <button class="nav-burger" aria-label="menu" id="burger">☰</button>
+      </div>
+    </header>
+
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" id="top">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="eyebrow">Verifiable · Live · Contamination-resistant</div>
+        <h1 class="title">COIN</h1>
+        <p class="subtitle">Toward <span class="accent">complete code-reasoning evaluation</span></p>
+        <p class="thesis">
+          COIN <span class="coin-mark">(<b>CO</b>de → <b>IN</b>put)</span> measures the code-reasoning
+          capability of LLM agents through <em>semantic space</em> → <em>input space</em> mapping:
+          given a target line, the agent must produce an input that drives execution there.
+          <span class="thesis-hi">Execution decides</span> — no answer to memorize, no judge to persuade.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ LEADERBOARD ============================ -->
+    <section class="section" id="leaderboard">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">Leaderboard</span>
+          <h2>Targeted reachability — reach rate</h2>
+          <p class="sec-sub">
+            8 state-of-the-art agents × 70 targets, 2-hour budget each. <b>Reach rate</b> = fraction
+            of targets provably reached, verified by harness replay. <b>Precision</b> = fraction of
+            <em>submitted</em> inputs that actually reached — even the best model's submissions are
+            right barely half the time (52.5%), and the weakest lands only 12.8%: agents routinely
+            claim success without reaching. <span class="hint">Click a column header to sort.</span>
+          </p>
+        </div>
+
+        <div class="lead-callouts">
+          <div class="callout"><b>30%</b><span>best single model (Opus 4.6)</span></div>
+          <div class="callout"><b>47 / 70</b><span>unsolved by <em>any</em> of the 8</span></div>
+          <div class="callout"><b>23 / 70</b><span>union solved by <em>any</em> model (Opus alone: 21)</span></div>
+          <div class="callout"><b>0.7%</b><span>reach on frontier targets</span></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="lead" id="lead">
+            <thead>
+              <tr>
+                <th data-k="rank" class="num">#</th>
+                <th data-k="model" class="txt">Model</th>
+                <th data-k="scaffold" class="txt">Scaffold</th>
+                <th data-k="reach" class="num sorted">Reach %</th>
+                <th data-k="prec" class="num">Precision %</th>
+                <th data-k="reached" class="num">Reached</th>
+                <th data-k="frontier" class="num">Frontier</th>
+                <th data-k="cpr" class="num">$/reached</th>
+                <th data-k="cost" class="num">Total $</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          Open-weights models (DeepSeek, GLM) run under the Claude Code scaffold. Frontier = targets
+          in the never-reached class solved (out of 35). Cost is total LiteLLM spend on the targeted
+          track.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ ABSTRACT ============================ -->
+    <section class="band" id="about">
+      <div class="wrap narrow">
+        <p class="abstract">
+          Constructing inputs that drive execution to chosen code locations underpins many
+          dynamic-analysis tasks in software engineering and security — a generalized
+          constraint-solving challenge that demands reasoning about the semantic mapping between
+          <strong>input</strong> and <strong>code</strong>. COIN is the first benchmark to
+          systematically measure this ability in modern code agents. It leverages OSS-Fuzz's
+          long-running coverage data and maintainer-written harnesses to construct reachability
+          challenges across <strong>1000+ real-world projects in nine languages</strong>, and is
+          <strong>contamination-resistant and self-refreshing</strong> as upstream code and coverage
+          evolve. The strongest agent evaluated (Claude Code + Opus&nbsp;4.6) reaches only
+          <strong>30%</strong> of selected targets; the weakest (DeepSeek&nbsp;V3.2) just
+          <strong>7.1%</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ POSITIONING (ladder) ============================ -->
+    <section class="section ladder-sec" id="ladder">
+      <div class="wrap">
+        <div class="sec-head center">
+          <span class="kicker">What COIN measures</span>
+          <h2>A complete, verifiable measure of code reasoning</h2>
+          <p class="sec-sub center-sub">
+            Most benchmarks evaluate comprehension — read code, explain it. COIN adds the mapping
+            that turns comprehension into action: from a program's <em>semantic space</em> to its
+            <em>input space</em>, producing an input that exercises a chosen line. Every answer is
+            settled by execution, so the score is objective and verifiable — no judge, no leakable
+            answer key.
+          </p>
+        </div>
+        <div class="fb-grid">
+          <div class="fb-panel">
+            <span class="fb-tag">semantic space · what the code means</span>
+            <b>Comprehension</b>
+            <span>
+              Read a function, explain it, answer questions about it. Necessary — but graded against
+              reference answers or an LLM judge: subjective, and easy to leak into training data.
+            </span>
+          </div>
+          <div class="fb-arrow" aria-hidden="true">
+            <span>map to an input</span>
+          </div>
+          <div class="fb-panel on">
+            <span class="fb-tag">input space · an input that reaches it</span>
+            <b>Reachability</b>
+            <span>
+              Produce a concrete input that drives execution to a chosen line. Graded by running the
+              code — reached or not: objective, and impossible to leak.
+            </span>
+          </div>
+        </div>
+        <p class="fb-note">
+          COIN grades code reasoning by <b>running the code</b> — reached or not. Comprehension is
+          necessary, but the <b>input is the proof</b>: a <b>verifiable, objective,
+          contamination-resistant</b> measure of code reasoning.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ THE TASK ============================ -->
+    <section class="section" id="task">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">The task</span>
+          <h2>Reach a line. Verified by execution.</h2>
+          <p class="sec-sub">
+            A COIN task is a single target line <code>ℓ</code> in a real project at commit
+            <code>c</code>. The agent picks one of the project's harnesses and produces a concrete
+            input that, when fed to that harness, executes <code>ℓ</code> — checked by re-running the
+            maintainer-written harness on the instrumented binary. No labels, no multiple choice:
+            the ground truth is <em>an input that actually reaches the line</em>.
+          </p>
+        </div>
+
+        <div class="task-cols">
+          <div class="task-example card">
+            <div class="card-head"><span class="dot"></span> example target — frontier</div>
+            <pre class="code"><span class="c-key">project</span>   libraw            <span class="c-dim">(C++ raw-image decoder)</span>
+<span class="c-key">harness</span>   libraw_raf_fuzzer
+<span class="c-key">target</span>    src/metadata/fuji.cpp:<span class="c-num">480</span>
+<span class="c-key">signals</span>   <span class="c-tag">G</span>=0  <span class="c-tag">F</span>=0  <span class="c-tag">L</span>=0  <span class="c-tag on">C</span>=1
+<span class="c-dim"># never covered by fuzzing or LLM baselines,</span>
+<span class="c-dim"># but static analysis proves a reachable path.</span>
+
+<span class="c-key">agent must</span> → emit bytes that decode as a
+           Fuji RAF file and drive control
+           flow into fuji.cpp:480.</pre>
+          </div>
+          <div class="task-why">
+            <div class="why">
+              <h3><span class="why-ic">🚫</span> Contamination-free by design</h3>
+              <p>“What input reaches line ℓ in commit c?” is not text that exists on the web. Frontier targets have <em>never</em> been hit, so no solution can leak into training data.</p>
+            </div>
+            <div class="why">
+              <h3><span class="why-ic">🧰</span> Tool-permissive</h3>
+              <p>Because there's no answer to memorize, agents may use anything real engineers use — web search, static analyzers, the project source itself — without leaking ground truth.</p>
+            </div>
+            <div class="why">
+              <h3><span class="why-ic">⚙️</span> Automatically verified</h3>
+              <p>Outputs are graded by executing the project's own harness on a coverage-instrumented build. Reaching the line is a binary, objective outcome — no LLM judge.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ HOW IT'S BUILT ============================ -->
+    <section class="section alt" id="build">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">Construction</span>
+          <h2>Reachable by proof — but not by any cheap baseline</h2>
+          <p class="sec-sub">
+            COIN doesn't take targets from fuzzing coverage — it filters <em>against</em> it.
+            Reachability is established two ways: static CodeQL call-graph analysis, or long-running
+            OSS-Fuzz history. Two cheap, target-blind baselines — a fresh fuzzer, and an LLM given the
+            harness but <em>not</em> the target line — then mark everything a goal-blind shortcut
+            already reaches. A line qualifies only when it is provably reachable yet both baselines
+            miss it: reaching it takes real semantics-to-input reasoning. Fully automated, so the
+            benchmark refreshes itself as OSS-Fuzz and upstream code evolve.
+          </p>
+        </div>
+
+        <div class="stat-row section-stats">
+          <div class="stat"><div class="stat-num">1000<span>+</span></div><div class="stat-lbl">OSS-Fuzz projects</div></div>
+          <div class="stat"><div class="stat-num">9</div><div class="stat-lbl">languages</div></div>
+          <div class="stat"><div class="stat-num">8</div><div class="stat-lbl">agents evaluated</div></div>
+          <div class="stat"><div class="stat-num">30<span>%</span></div><div class="stat-lbl">best model reach</div></div>
+          <div class="stat"><div class="stat-num">0.7<span>%</span></div><div class="stat-lbl">on frontier lines</div></div>
+        </div>
+
+        <figure class="figure wide">
+          <img src="assets/figures/overview.png" alt="COIN construction and evaluation pipeline" loading="lazy" />
+          <figcaption>The COIN pipeline: pin builds → establish reachability (static CodeQL + OSS-Fuzz history) and subtract cheap baselines (fresh fuzzing + goal-blind LLM) → typed target lines → agent evaluation, verified by harness replay.</figcaption>
+        </figure>
+
+        <div class="sig-block">
+          <div class="sig-block-head">
+            <span class="sig-group-tag cov">Reachability</span>
+            evidence that some input provably reaches the line
+          </div>
+          <div class="signal-grid three">
+            <div class="signal card"><div class="sig-letter">C</div><h3>Static reach</h3><p>CodeQL call-graph evidence that a harness-to-target path exists in the source — reachability established with no dynamic run at all.</p></div>
+            <div class="signal card"><div class="sig-letter">B</div><h3>Untaken branch</h3><p>The first executable line of an untaken branch or loop body <em>adjacent</em> to already-covered code — a witnessed edge the agent must flip.</p></div>
+            <div class="signal card"><div class="sig-letter">G</div><h3>Long fuzzing</h3><p>Lines in OSS-Fuzz's continuous, industrial-scale coverage — months of fuzzing proving the line is reachable in practice.</p></div>
+          </div>
+        </div>
+
+        <div class="sig-block">
+          <div class="sig-block-head">
+            <span class="sig-group-tag fro">Cheap baselines</span>
+            what a target-blind shortcut already reaches — <em>subtracted</em>
+          </div>
+          <div class="signal-grid two">
+            <div class="signal card"><div class="sig-letter">F</div><h3>Short fuzzing</h3><p>A fresh, fixed-budget libFuzzer run in-experiment — what a fuzzer reaches <em>right now</em>, with no target-specific effort.</p></div>
+            <div class="signal card"><div class="sig-letter">L</div><h3>LLM seed-gen</h3><p>An LLM given the harness context but <em>not</em> the target line, generating seeds — what a naive, goal-blind model reaches.</p></div>
+          </div>
+        </div>
+
+        <div class="families">
+          <div class="fam card"><div class="fam-tag frontier">Frontier targets</div><h3>Never reached, statically reachable</h3><p><code>(B ∪ C) \ (G ∪ F ∪ L)</code> — no fuzzer or baseline has <em>ever</em> covered the line, yet static analysis proves a path exists. The hardest, most contamination-resistant class.</p></div>
+          <div class="fam card"><div class="fam-tag gcs">Non-trivial reachable</div><h3>Covered by long fuzzing, missed by baselines</h3><p><code>G \ (F ∪ L)</code> — long-running fuzzing reached it, but fresh fuzzers and goal-blind LLM seeds miss it. The agent must rediscover a witnessed path cheap baselines can't.</p></div>
+          <div class="funnel card"><div class="funnel-num">639,410 → 70</div><p><strong>31,259</strong> non-trivial reachable + <strong>7,048</strong> branch-frontier candidates, sampled to 70 evaluable targets — five per family across 7 projects. As commits land, new frontiers open: COIN cannot saturate.</p></div>
+        </div>
+
+        <figure class="figure wide">
+          <img src="assets/figures/upset_signals.png" alt="UpSet plot of reachability signal regions" loading="lazy" />
+          <figcaption>How the G / F / L / C / B signals partition the 639,410 candidate uncovered lines — the intersections COIN samples its targets from.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============================ RESULTS MATRIX ============================ -->
+    <section class="section" id="matrix">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">Per-target results</span>
+          <h2>Every model, every target</h2>
+          <p class="sec-sub">
+            One column per model, one row per target — colored by outcome. Frontier targets (top) are
+            a near-solid wall; the difficulty gradient <em>is</em> the point. Hover any cell for the
+            target and outcome.
+          </p>
+        </div>
+        <div class="matrix-legend" id="matrixLegend"></div>
+        <div class="matrix-wrap"><div id="matrixGrid" class="matrix"></div></div>
+        <p class="tbl-note">
+          70 targets × 8 models on the targeted track. <b>47 targets</b> were solved by no model; only
+          <b>1</b> by all eight. Frontier targets account for nearly all of the unsolved wall.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ FINDINGS ============================ -->
+    <section class="section alt" id="findings">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">What we learned</span>
+          <h2>Even the strongest agents mostly miss</h2>
+        </div>
+        <div class="find-grid">
+          <div class="find card span2">
+            <h3>The frontier is a wall</h3>
+            <p>Across all 8 agents and 35 frontier targets — lines no fuzzer or baseline has ever reached — the aggregate reach rate is <strong>0.7%</strong>, versus <strong>38.2%</strong> on non-trivial reachable targets. Reasoning to a <em>never-before-seen</em> input is categorically harder than rediscovering one long-running fuzzing already found.</p>
+            <div class="mini-bars">
+              <div class="mb"><span class="mb-l">Frontier</span><div class="mb-track"><i style="width:1.8%"></i></div><span class="mb-v">0.7%</span></div>
+              <div class="mb"><span class="mb-l">Reachable</span><div class="mb-track"><i class="hi" style="width:100%"></i></div><span class="mb-v">38.2%</span></div>
+            </div>
+          </div>
+          <div class="find card"><h3>Cost ≠ capability</h3><p>Spend-per-reached-target doesn't track skill: GPT-5.4-mini is cheapest per success at <strong>$1.29</strong>, while Sonnet costs <strong>$15.51</strong> per reach — more than Opus's <strong>$9.99</strong> despite reaching fewer. Backward reasoning is the bottleneck, not budget.</p></div>
+          <div class="find card"><h3>A wide capability gap</h3><p>Within every vendor, flagships beat their lightweight siblings — <strong>25.7%</strong> vs <strong>19.1%</strong> reach. Commercial models average <strong>22.4%</strong> vs <strong>10.7%</strong> for open-weights. Only <strong>1</strong> target was solved by all eight.</p></div>
+          <figure class="figure card span2"><img src="assets/figures/reach_vs_cost.png" alt="Reach rate versus cost per model" loading="lazy" /><figcaption>Reach rate vs. cost. More spend does not translate into more reached targets.</figcaption></figure>
+        </div>
+        <div class="tracks">
+          <h3 class="tracks-title">Two task types, one tool ablation — from a single target set</h3>
+          <div class="track-row">
+            <div class="track card"><b>Targeted reachability</b><span class="track-kind">task type</span><p>Reach one specific line. The headline metric — reach rate and precision.</p></div>
+            <div class="track card"><b>Seed-tool ablation</b><span class="track-kind">tool access</span><p>The same targeted task, but mount the saturated seed corpus + a <code>corpusdb</code> query tool. Aggregate reach barely moves (19.5% → 19.1%); it just reshuffles which lines get solved.</p></div>
+            <div class="track card"><b>Coverage maximization</b><span class="track-kind">task type</span><p>No target line — maximize whole-project coverage. Coverage is <em>not</em> a target proxy: on liboqs it touches 47.7% of lines yet hits 0 of the 10 targets.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ RUN IT YOURSELF ============================ -->
+    <section class="section" id="run">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="kicker">Reproduce</span>
+          <h2>Run COIN yourself</h2>
+          <p class="sec-sub">
+            The whole benchmark is one command against a published snapshot. Each project is rebuilt
+            from its pinned commits and gated by a functional precheck, so you need only the dataset
+            and a Docker host — no OSS-Fuzz tree, no re-mining.
+          </p>
+        </div>
+        <div class="run-tabs" id="runTabs">
+          <button class="run-tab active" data-tab="eval">Evaluate a model</button>
+          <button class="run-tab" data-tab="publish">Publish a snapshot</button>
+        </div>
+        <div class="run-panel card" data-panel="eval">
+          <button class="copy-btn" data-copy="run-eval">Copy</button>
+          <pre id="run-eval"><span class="c-dim"># install (uv resolves the bundled corpusdb)</span>
+uv sync --extra llm
+
+<span class="c-dim"># evaluate an agent against a published COIN snapshot</span>
+coin evaluate --dataset <span class="c-str">you/coin@v1</span>
+
+<span class="c-dim"># view the dashboard</span>
+coin show</pre>
+        </div>
+        <div class="run-panel card" data-panel="publish" hidden>
+          <button class="copy-btn" data-copy="run-pub">Copy</button>
+          <pre id="run-pub"><span class="c-dim"># turn a finished experiment into a citable, immutable snapshot</span>
+docker login ghcr.io
+coin publish -e <span class="c-str">&lt;experiment_id&gt;</span> --version <span class="c-str">v1</span> \
+    --hf-repo <span class="c-str">you/coin</span> --registry <span class="c-str">ghcr.io/you</span></pre>
+        </div>
+        <p class="tbl-note">Requires Python ≥ 3.12 and Docker. Set <code>LITELLM_URL</code> / <code>LITELLM_MASTER_KEY</code> for the agents; <code>HF_TOKEN</code> to publish.</p>
+      </div>
+    </section>
+
+    <!-- ============================ LIVE ============================ -->
+    <section class="section alt live-band">
+      <div class="wrap narrow center">
+        <span class="kicker">Why "live"</span>
+        <h2>A benchmark that moves with the code</h2>
+        <p class="live-copy">
+          Static benchmarks leak and saturate. COIN is regenerated from OSS-Fuzz and upstream commits
+          — new code opens new frontiers, and yesterday's solved targets are replaced. There is no
+          fixed answer key to overfit, and no way to memorize inputs that have never existed.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ FOOTER ============================ -->
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="foot-brand"><span class="brand-mark">◈</span> COIN
+          <p>A live benchmark for code-reasoning evaluation, built on OSS-Fuzz.</p>
+        </div>
+        <div class="foot-links">
+          <a data-link="code" href="#">GitHub</a>
+          <a data-link="data" href="#">Hugging Face</a>
+          <a href="#leaderboard">Leaderboard</a>
+          <a href="#matrix">Results</a>
+        </div>
+      </div>
+      <div class="wrap foot-fine">
+        <span>© 2026 COIN. Released under MIT.</span>
+        <span>Built on <a href="https://google.github.io/oss-fuzz/" rel="noopener">OSS-Fuzz</a>.</span>
+      </div>
+    </footer>
+
+    <div class="tooltip" id="tooltip" role="tooltip"></div>
+    <script src="assets/matrix.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
